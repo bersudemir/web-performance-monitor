@@ -1,0 +1,13 @@
+id,name,url,check_interval_seconds,created_at
+1,Google,https://www.google.com,60,2026-11-28 12:48:22.165052+00
+2,GitHub,https://github.com,60,2026-11-28 12:49:59.62157+00
+3,Kocaeli Üniversitesi,https://www.kocaeli.edu.tr,60,2026-11-28 12:50:17.026653+00
+5,Netflix,https://www.netflix.com/,60,2026-11-28 13:37:07.558253+00
+7,Microsoft,https://www.microsoft.com,60,2026-11-28 13:40:42.333621+00
+8,PostgreSQL,https://www.postgresql.org,60,2026-11-28 13:40:59.206592+00
+9,Docker,https://www.docker.com,60,2026-11-28 13:41:32.159533+00
+10,Python,https://www.python.org,60,2026-11-28 17:04:53.318386+00
+11,Mozilla,https://www.mozilla.org,60,2026-11-28 17:32:05.983762+00
+12,PyPI,https://pypi.org,60,2026-11-28 17:32:20.977105+00
+13,Django,https://www.djangoproject.com,3600,2026-11-28 17:40:54.690024+00
+14,Debian,https://www.debian.org,3600,2026-11-28 17:41:14.075352+00
