@@ -1,16 +1,17 @@
 {% extends 'base.html' %}
-{% block title %}{{ 'Site Düzenle' if site else 'Site Ekle' }}{% endblock %}
+{% set editing = site and site.id %}
+{% block title %}{{ 'Site Düzenle' if editing else 'Site Ekle' }}{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">SİTE</p><h1>{{ 'Site Düzenle' if site else 'Site Ekle' }}</h1><p>{{ 'İzlenen web sitesinin bilgilerini güncelleyin.' if site else 'İzlemek istediğiniz web sitesini ekleyin.' }}</p></div></div>
-<div class="form-layout">
-  <section class="panel form-panel"><h2>Site Bilgileri</h2>{% if error %}<p class="text-danger" role="alert">{{ error }}</p>{% endif %}
-    <form id="site-form" method="post" action="{{ url_for('site_update', site_id=site.id) if site and site.id else url_for('site_create') }}">
+<div class="page-heading"><div><p class="eyebrow">SİTE</p><h1>{{ 'Site Düzenle' if editing else 'Site Ekle' }}</h1></div></div>
+<section class="panel form-panel"><h2>Site Bilgileri</h2>{% if error %}<p class="text-danger" role="alert">{{ error }}</p>{% endif %}
+    <form id="site-form" method="post" action="{{ url_for('site_update', site_id=site.id) if editing else url_for('site_create') }}">
       <div class="mb-4"><label class="form-label" for="site-name">Site adı</label><input class="form-control" id="site-name" name="name" value="{{ site.name if site else '' }}" placeholder="Örn. Üniversite Portalı" required maxlength="120" autocomplete="organization"></div>
-      <div class="mb-4"><label class="form-label" for="site-url">Web sitesi URL’si</label><input class="form-control" id="site-url" name="url" value="{{ site.url if site else '' }}" type="url" placeholder="https://ornek.com" required maxlength="2048" pattern="https?://.+" aria-describedby="url-help"><div class="form-text" id="url-help">http:// veya https:// ile başlayan tam adresi girin.</div></div>
-      <div class="mb-4"><label class="form-label" for="site-interval">Kontrol aralığı</label><select class="form-select" id="site-interval" name="interval">{% for minutes in [1, 5, 10, 15, 30, 60] %}<option value="{{ minutes }}" {% if (site.interval if site else 5)|int == minutes %}selected{% endif %}>{{ minutes }} dakika</option>{% endfor %}</select><div class="form-text">Sistem, web sitesini seçtiğiniz aralıklarla otomatik kontrol eder.</div></div>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">{{ 'Değişiklikleri Kaydet' if site else 'Siteyi Kaydet' }}</button><a class="btn btn-outline-secondary" href="{{ url_for('site_list') }}">Vazgeç</a></div>
+      <div class="mb-4"><label class="form-label" for="site-url">Web sitesi URL’si</label>
+        {% if editing %}<input class="form-control" id="site-url" value="{{ site.url }}" readonly aria-describedby="url-help"><div class="form-text" id="url-help">Farklı bir URL izlemek için yeni site ekleyin.</div>
+        {% else %}<input class="form-control" id="site-url" name="url" value="{{ site.url if site else '' }}" type="url" placeholder="https://ornek.com" required maxlength="2048" pattern="https?://.+" aria-describedby="url-help"><div class="form-text" id="url-help">http:// veya https:// ile başlayan tam adresi girin.</div>{% endif %}
+      </div>
+      <div class="mb-4"><label class="form-label" for="site-interval">Kontrol aralığı</label><select class="form-select" id="site-interval" name="interval">{% for minutes in [1, 5, 10, 15, 30, 60] %}<option value="{{ minutes }}" {% if (site.interval if site else 5)|int == minutes %}selected{% endif %}>{{ minutes }} dakika</option>{% endfor %}</select></div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">{{ 'Değişiklikleri Kaydet' if editing else 'Siteyi Kaydet' }}</button><a class="btn btn-outline-secondary" href="{{ url_for('site_list') }}">Vazgeç</a></div>
     </form>
-  </section>
-  <aside class="form-help"><h2>Otomatik İzleme</h2><p>Site kaydedildikten sonra seçtiğiniz aralıkla otomatik kontrol edilir.</p><p>Erişilebilirlik durumu, HTTP kodu ve yanıt süresi kaydedilir.</p></aside>
-</div>
+</section>
 {% endblock %}

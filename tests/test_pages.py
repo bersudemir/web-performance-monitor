@@ -1,146 +1,141 @@
-"""HTTP tests against the configured PostgreSQL database."""
+"""Site pages and history backed by the isolated PostgreSQL database."""
 
-from html import unescape
+import json
 import re
 import unittest
-from unittest.mock import patch
+from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
-from sqlalchemy import delete
+from sqlalchemy import delete, func, select
 
-from app.main import app
 from app.infrastructure.database import SessionLocal
 from app.infrastructure.models import CheckResult, Site
+from app.main import app
 
 
 class PageTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.client = TestClient(app)
-
     def setUp(self):
-        self.created = []
+        self.client = self.enterContext(TestClient(app, follow_redirects=False))
 
-    def tearDown(self):
-        with SessionLocal.begin() as session:
-            for site_id in self.created:
-                session.execute(delete(Site).where(Site.id == site_id))
-
-    def create(self):
-        response = self.client.post('/sites/new', data={
-            'name': 'Test Portalı', 'url': 'https://example.com', 'interval': '5'}, follow_redirects=False)
+    def create_site(self):
+        response = self.client.post("/sites/new", data={
+            "name": "Test Portalı", "url": "https://example.com", "interval": "5",
+        })
         self.assertEqual(response.status_code, 303)
-        site_id = int(response.headers['location'].rsplit('/', 1)[-1])
-        self.created.append(site_id)
+        site_id = int(response.headers["location"].rsplit("/", 1)[-1])
+        self.addCleanup(self.delete_site, site_id)
         return site_id
 
-    def test_existing_endpoints_and_static_assets(self):
-        self.assertEqual(self.client.get('/health').json(), {'status': 'ok'})
-        self.assertEqual(self.client.get('/docs').status_code, 200)
-        self.assertEqual(self.client.get('/static/css/app.css').status_code, 200)
+    @staticmethod
+    def delete_site(site_id):
+        with SessionLocal.begin() as session:
+            session.execute(delete(Site).where(Site.id == site_id))
 
-    def test_create_list_dashboard_detail_update_delete(self):
-        site_id = self.create()
-        with SessionLocal() as session:
-            self.assertEqual(session.get(Site, site_id).check_interval_seconds, 300)
-        for path in ('/sites', '/dashboard', f'/sites/{site_id}'):
-            response = self.client.get(path)
-            self.assertEqual(response.status_code, 200)
-            self.assertIn('Test Portalı', response.text)
-            self.assertIn('Henüz ölçüm yok', response.text)
-            if path == f'/sites/{site_id}':
-                self.assertNotIn('UP · Erişilebilir', response.text)
-        detail = self.client.get(f'/sites/{site_id}').text
-        self.assertNotIn('chart-data', detail)
-        self.assertIn('Henüz kontrol kaydı bulunmuyor.', detail)
-        self.assertEqual(self.client.get(f'/sites/{site_id}/edit').status_code, 200)
-        response = self.client.post(f'/sites/{site_id}/edit', data={
-            'name': 'Yeni Ad', 'url': 'http://example.org/path', 'interval': '10'}, follow_redirects=False)
-        self.assertEqual(response.status_code, 303)
-        self.assertIn('Yeni Ad', self.client.get(f'/sites/{site_id}').text)
-        with SessionLocal() as session:
-            self.assertEqual(session.get(Site, site_id).check_interval_seconds, 600)
-        response = self.client.post(f'/sites/{site_id}/delete', follow_redirects=False)
-        self.assertEqual(response.status_code, 303)
-        self.assertEqual(self.client.get(f'/sites/{site_id}').status_code, 404)
+    def test_create_list_update_delete_and_cascade(self):
+        site_id = self.create_site()
+        detail_path = f"/sites/{site_id}"
+        listing = self.client.get("/sites")
+        self.assertEqual(listing.status_code, 200)
+        self.assertIn(site_id, [site["id"] for site in listing.context["sites"]])
+        self.assertEqual(self.client.get("/sites/new").status_code, 200)
 
-    def test_invalid_inputs_do_not_write(self):
-        for url in ('ftp://example.com', 'https://', 'https://user:pass@example.com', 'https://example.com:invalid'):
-            with self.subTest(url=url):
-                response = self.client.post('/sites/new', data={
-                    'name': 'Test', 'url': url, 'interval': '5'})
+        response = self.client.post(f"{detail_path}/edit", data={"name": "Yeni Ad", "interval": "10"})
+        self.assertEqual(response.status_code, 303)
+        with SessionLocal.begin() as session:
+            site = session.get(Site, site_id)
+            self.assertEqual((site.name, site.url, site.check_interval_seconds),
+                             ("Yeni Ad", "https://example.com", 600))
+            session.add(CheckResult(site_id=site_id, is_up=True, status_code=200, response_ms=0))
+            session.flush()
+            check_id = session.scalar(select(CheckResult.id).where(CheckResult.site_id == site_id))
+
+        self.assertEqual(self.client.post(f"{detail_path}/delete").status_code, 303)
+        self.assertEqual(self.client.get(detail_path).status_code, 404)
+        with SessionLocal() as session:
+            self.assertIsNone(session.get(CheckResult, check_id))
+
+    def test_invalid_url_and_interval_are_rejected(self):
+        for url, interval in (
+            ("ftp://example.com", "5"), ("https://", "5"), ("https://user:pass@example.com", "5"),
+            ("http://[", "5"), ("http://224.0.0.1", "5"), ("https://example.com", "99"),
+        ):
+            with self.subTest(url=url, interval=interval):
+                response = self.client.post("/sites/new", data={
+                    "name": "Invalid input test", "url": url, "interval": interval,
+                })
                 self.assertEqual(response.status_code, 422)
                 self.assertIn('role="alert"', response.text)
-        response = self.client.post('/sites/new', data={
-            'name': 'Test', 'url': 'https://example.com', 'interval': '99'})
-        self.assertEqual(response.status_code, 422)
-        self.assertEqual(self.client.get('/sites/999999999').status_code, 404)
-
-    def test_malformed_url_returns_422_for_create_and_update(self):
-        malformed = 'http://['
-        response = self.client.post('/sites/new', data={
-            'name': 'Test', 'url': malformed, 'interval': '5'})
-        self.assertEqual(response.status_code, 422)
-        self.assertIn("Geçerli bir http:// veya https:// URL'si girin.", unescape(response.text))
-
-        site_id = self.create()
-        response = self.client.post(f'/sites/{site_id}/edit', data={
-            'name': 'Test', 'url': malformed, 'interval': '5'})
-        self.assertEqual(response.status_code, 422)
-        self.assertIn("Geçerli bir http:// veya https:// URL'si girin.", unescape(response.text))
         with SessionLocal() as session:
-            self.assertEqual(session.get(Site, site_id).url, 'https://example.com')
+            self.assertIsNone(session.scalar(select(Site).where(Site.name == "Invalid input test")))
 
-    def test_real_results_are_displayed_and_deleted_with_site(self):
-        site_id = self.create()
-        with SessionLocal.begin() as session:
-            session.add(CheckResult(site_id=site_id, is_up=True, status_code=200, response_ms=0))
-        detail = self.client.get(f'/sites/{site_id}').text
-        self.assertIn('UP · Erişilebilir', detail)
-        self.assertIn('HTTP 200', detail)
-        self.assertIn('chart-data', detail)
-        self.assertIn('"values": [0]', detail)
-        dashboard = self.client.get('/dashboard').text
-        self.assertIn('UP · Erişilebilir', dashboard)
-        self.assertIn('Son kontrolü başarılı olan siteler', dashboard)
-        self.client.post(f'/sites/{site_id}/delete')
+    def test_site_url_cannot_be_changed(self):
+        site_id = self.create_site()
+        path = f"/sites/{site_id}/edit"
+        form = self.client.get(path)
+        self.assertEqual(form.status_code, 200)
+        self.assertIn('value="https://example.com" readonly', form.text)
+        self.assertNotIn('name="url"', form.text)
+
+        response = self.client.post(path, data={
+            "name": "Yeni Ad", "url": "https://example.org", "interval": "10",
+        })
+        self.assertEqual(response.status_code, 422)
         with SessionLocal() as session:
-            self.assertIsNone(session.get(Site, site_id))
+            site = session.get(Site, site_id)
+            self.assertEqual((site.name, site.url, site.check_interval_seconds),
+                             ("Test Portalı", "https://example.com", 300))
 
-    def test_form_and_common_text(self):
-        page = self.client.get('/sites/new').text
-        self.assertIn('İzlemek istediğiniz web sitesini ekleyin.', page)
-        self.assertIn('Otomatik İzleme', page)
-        self.assertIn('Sistem, web sitesini seçtiğiniz aralıklarla otomatik kontrol eder.', page)
-        self.assertIn('AWS EC2 · Docker · PostgreSQL', page)
-        self.assertNotIn('Henüz otomatik kontrol ve performans ölçümü yapılmaz.', page)
-        site_id = self.create()
-        self.assertIn('İzlenen web sitesinin bilgilerini güncelleyin.',
-                      self.client.get(f'/sites/{site_id}/edit').text)
+    def test_home_redirect_and_unmeasured_sites(self):
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 307)
+        self.assertEqual(home.headers["location"], "/dashboard")
 
-    def test_unmeasured_dashboard_and_connection_error_are_distinct(self):
-        with patch('app.presentation.pages.get_sites', return_value=[]):
-            empty = self.client.get('/dashboard').text
-        self.assertIn('Erişilebilen Site', empty)
-        self.assertIn('Erişilemeyen Site', empty)
-        self.assertEqual(empty.count('Henüz ölçüm yok'), 2)
+        site_id = self.create_site()
+        dashboard = self.client.get("/dashboard")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertEqual(dashboard.context["unknown_count"], 1)
+        self.assertEqual((dashboard.context["up_count"], dashboard.context["down_count"]), (0, 0))
+        self.assertIn('<span class="status status-unknown">', dashboard.text)
 
-        site_id = self.create()
-        detail = self.client.get(f'/sites/{site_id}').text
-        self.assertIn('Henüz ölçüm yok', detail)
-        self.assertNotIn('Bağlantı hatası', detail)
+        detail = self.client.get(f"/sites/{site_id}")
+        self.assertEqual(detail.context["site"]["history"], [])
+        self.assertIsNone(detail.context["site"]["uptime"])
+        self.assertNotIn('id="chart-data"', detail.text)
+
+    def test_latest_check_and_statistics_use_the_last_100_records(self):
+        site_id = self.create_site()
+        now = datetime.now(timezone.utc)
+        recent = [(True, 200, 100)] * 95 + [
+            (True, 200, 0), (False, 503, 400), (True, 204, 100),
+            (False, None, None), (True, 201, 200),
+        ]
         with SessionLocal.begin() as session:
-            session.add(CheckResult(site_id=site_id, is_up=False,
-                                    error='<script>alert("x")</script>'))
-        detail = self.client.get(f'/sites/{site_id}').text
-        self.assertIn('Bağlantı hatası', detail)
-        self.assertIn('DOWN · Erişilemedi', detail)
-        self.assertIn('Başarılı Kontrol Oranı', detail)
-        self.assertIn('&lt;script&gt;', detail)
-        self.assertNotIn('<script>alert("x")</script>', detail)
-        dashboard = self.client.get('/dashboard').text
-        self.assertIn('Son kontrolü başarısız olan siteler', dashboard)
+            for up, code, ms in recent:
+                session.add(CheckResult(site_id=site_id, checked_at=now, is_up=up, status_code=code,
+                                        response_ms=ms, error='<script>alert("x")</script>' if code is None else None))
+            session.flush()
+            # Older checks get higher IDs. At equal times, the higher ID wins.
+            session.add_all([CheckResult(site_id=site_id, checked_at=now - timedelta(days=1),
+                                         is_up=False, status_code=418, response_ms=8000) for _ in range(2)])
 
-
-if __name__ == '__main__':
-    unittest.main()
+        for path in ("/dashboard", "/sites"):
+            listing = self.client.get(path)
+            site = next(site for site in listing.context["sites"] if site["id"] == site_id)
+            self.assertEqual((site["up"], site["code"], site["response_ms"]), (True, 201, 200))
+        detail = self.client.get(f"/sites/{site_id}")
+        site = detail.context["site"]
+        self.assertEqual(len(site["history"]), 100)
+        self.assertEqual(site["history"][0]["code"], 201)
+        self.assertNotIn(418, [item["code"] for item in site["history"]])
+        self.assertEqual((site["success_count"], site["failure_count"], site["uptime"]), (98, 2, 98.0))
+        self.assertEqual((site["average_ms"], site["min_ms"], site["max_ms"], site["p95_ms"]),
+                         (103, 0, 400, 100))
+        chart = json.loads(re.search(r'<script id="chart-data"[^>]*>(.*?)</script>', detail.text)[1])
+        self.assertEqual(len(chart["labels"]), 100)
+        self.assertEqual(len(chart["values"]), 100)
+        self.assertEqual(chart["values"][-5:], [0, 400, 100, None, 200])
+        self.assertIn("&lt;script&gt;", detail.text)
+        self.assertNotIn('<script>alert("x")</script>', detail.text)
+        with SessionLocal() as session:
+            total = session.scalar(select(func.count()).select_from(CheckResult).where(CheckResult.site_id == site_id))
+            self.assertEqual(total, 102)

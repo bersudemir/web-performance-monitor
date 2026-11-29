@@ -3,18 +3,20 @@
 {% block title %}{{ site.name }}{% endblock %}
 {% block content %}
 <a class="breadcrumb-link" href="{{ url_for('site_list') }}">Site Listesi / Site Detayı</a>
-<div class="page-heading"><div><p class="eyebrow">SİTE DETAYI</p><h1>{{ site.name }}</h1><p>{{ site.url }} · {{ site.interval }} dakikalık kontrol aralığı</p></div><div>{{ status(site.up) }} <a class="detail-link" href="{{ url_for('site_edit', site_id=site.id) }}">Düzenle</a> <form method="post" action="{{ url_for('site_delete', site_id=site.id) }}" class="d-inline"><button class="btn btn-outline-secondary" type="submit" onclick="return confirm('Site silinsin mi?')">Sil</button></form></div></div>
-<section class="stats-grid" aria-label="Performans istatistikleri">
-  <article class="stat-card"><span class="stat-label">Son Durum</span><div class="stat-value status-value">{{ 'UP' if site.up is sameas true else 'DOWN' if site.up is sameas false else '—' }}</div><p>{% if site.code is not none %}HTTP {{ site.code }}{% elif site.up is none %}Henüz ölçüm yok{% else %}Bağlantı hatası{% endif %}{% if site.response_ms is not none %} · {{ site.response_ms }} ms{% endif %}{% if site.up is sameas false and site.error %}<br><span class="text-danger">{{ site.error }}</span>{% endif %}</p></article>
-  <article class="stat-card"><span class="stat-label">Başarılı Kontrol Oranı</span><div class="stat-value">{% if site.uptime is not none %}%{{ site.uptime|string|replace('.', ',') }}{% else %}—{% endif %}</div><p>{{ 'Kontrol geçmişi üzerinden' if site.uptime is not none else 'Henüz ölçüm yok' }}</p></article>
-  <article class="stat-card"><span class="stat-label">Ortalama Yanıt Süresi</span><div class="stat-value">{% if site.average_ms is not none %}{{ site.average_ms }}<span class="value-unit">ms</span>{% else %}—{% endif %}</div><p>{{ 'Kontrol geçmişinin ortalaması' if site.average_ms is not none else 'Henüz ölçüm yok' }}</p></article>
+<div class="page-heading"><div><p class="eyebrow">SİTE DETAYI</p><h1>{{ site.name }}</h1><p>{{ site.url }} · {{ site.interval }} dakikalık kontrol aralığı</p></div><div>{{ status(site.up) }} <a class="detail-link" href="{{ url_for('site_edit', site_id=site.id) }}">Düzenle</a> <form method="post" action="{{ url_for('site_delete', site_id=site.id) }}" class="d-inline" onsubmit="return confirm('Site ve tüm kontrol geçmişi silinsin mi?')"><button class="btn btn-outline-secondary" type="submit">Sil</button></form></div></div>
+<section aria-labelledby="stats-heading">
+  <h2 class="mb-3" id="stats-heading">Son {{ history_limit }} Kontrolün İstatistikleri</h2>
+  <div class="stats-grid">
+    <article class="stat-card"><span class="stat-label">Son Durum</span><div class="stat-value status-value">{{ 'UP' if site.up is sameas true else 'DOWN' if site.up is sameas false else '—' }}</div><p>{% if site.code is not none %}HTTP {{ site.code }}{% elif site.up is none %}Henüz ölçüm yok{% else %}Kontrol tamamlanamadı{% endif %}{% if site.response_ms is not none %} · {{ site.response_ms }} ms{% endif %}{% if site.up is sameas false and site.error %}<br><span class="text-danger">{{ site.error }}</span>{% endif %}</p></article>
+    <article class="stat-card"><span class="stat-label">Başarılı Kontrol Oranı</span><div class="stat-value">{% if site.uptime is not none %}%{{ site.uptime|string|replace('.', ',') }}{% else %}—{% endif %}</div><p>{{ site.success_count }} başarılı · {{ site.failure_count }} başarısız</p></article>
+    <article class="stat-card"><span class="stat-label">Ortalama Yanıt Süresi</span><div class="stat-value">{% if site.average_ms is not none %}{{ site.average_ms }}<span class="value-unit">ms</span>{% else %}—{% endif %}</div><p>Minimum {{ site.min_ms ~ ' ms' if site.min_ms is not none else '—' }} · Maksimum {{ site.max_ms ~ ' ms' if site.max_ms is not none else '—' }} · p95 {{ site.p95_ms ~ ' ms' if site.p95_ms is not none else '—' }}</p></article>
+  </div>
 </section>
-<section class="panel mb-4"><div class="panel-heading"><div><h2>Yanıt Süresi Özeti</h2><p>Ölçülen kontroller üzerinden</p></div></div><div class="p-3">Minimum: {{ site.min_ms if site.min_ms is not none else '—' }}{% if site.min_ms is not none %} ms{% endif %} · Maksimum: {{ site.max_ms if site.max_ms is not none else '—' }}{% if site.max_ms is not none %} ms{% endif %} · p95: {{ site.p95_ms if site.p95_ms is not none else '—' }}{% if site.p95_ms is not none %} ms{% endif %}</div></section>
 <section class="panel mb-4">
   <div class="panel-heading"><div><h2>Yanıt Süresi</h2><p>Eski kontrolden yeniye · Türkiye saati</p></div><span class="chart-key">Yanıt süresi (ms)</span></div>
   {% if chart['values'] %}
   <div class="chart-container"><canvas id="response-chart" role="img" aria-label="Kontrollerin milisaniye cinsinden yanıt süreleri. Değerler aşağıdaki geçmiş tablosunda da bulunur."></canvas><p id="chart-fallback" hidden>Grafik yüklenemedi. Yanıt sürelerini aşağıdaki geçmiş tablosundan inceleyebilirsiniz.</p><noscript>Grafik için JavaScript gereklidir. Veriler aşağıdaki tabloda listelenir.</noscript></div>
-  {% else %}<div class="empty-state"><p>Henüz yanıt süresi ölçümü bulunmuyor.</p></div>{% endif %}
+  {% else %}<div class="empty-state"><p>Henüz kontrol kaydı bulunmuyor.</p></div>{% endif %}
 </section>
 <section class="panel"><div class="panel-heading"><div><h2>Kontrol Geçmişi</h2><p>Son {{ site.history|length }} sonuç · Yeniden eskiye</p></div></div>
   <div class="table-responsive"><table class="table monitor-table align-middle mb-0"><caption class="visually-hidden">Kontrol geçmişi</caption>

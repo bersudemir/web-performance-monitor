@@ -1,0 +1,348 @@
+Local project: web-performance-monitor-final-test | DB: web_monitor_final_test | Volume: web-performance-monitor-final-test_postgres_data | Worker: disabled
+
+=== Final source verification ===
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy --progress plain build --no-cache web
+ Image web-performance-monitor:final-test Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 619B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 488B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 1.7s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 166B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/9] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#6 DONE 0.1s
+
+#7 [2/9] WORKDIR /app
+#7 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 17.35kB 0.1s done
+#5 DONE 0.1s
+
+#8 [3/9] COPY requirements.txt .
+#8 DONE 0.1s
+
+#9 [4/9] RUN pip install --no-cache-dir -r requirements.txt
+#9 3.948 Collecting fastapi==0.146.0 (from -r requirements.txt (line 1))
+#9 4.647   Downloading fastapi-0.146.0-py3-none-any.whl.metadata (26 kB)
+#9 4.791 Collecting uvicorn==0.54.0 (from -r requirements.txt (line 2))
+#9 4.870   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#9 4.991 Collecting Jinja2==3.1.6 (from -r requirements.txt (line 4))
+#9 5.097   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#9 5.281 Collecting httpx==0.28.1 (from -r requirements.txt (line 5))
+#9 5.380   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#9 5.495 Collecting httpcore==1.0.9 (from -r requirements.txt (line 7))
+#9 5.585   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#9 5.697 Collecting APScheduler==3.11.3 (from -r requirements.txt (line 8))
+#9 5.790   Downloading apscheduler-3.11.3-py3-none-any.whl.metadata (6.5 kB)
+#9 7.063 Collecting SQLAlchemy==2.0.58 (from -r requirements.txt (line 9))
+#9 7.164   Downloading sqlalchemy-2.0.58-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.6 kB)
+#9 7.316 Collecting alembic==1.20.1 (from -r requirements.txt (line 10))
+#9 7.400   Downloading alembic-1.20.1-py3-none-any.whl.metadata (7.3 kB)
+#9 7.508 Collecting psycopg==3.3.9 (from psycopg[binary]==3.3.9->-r requirements.txt (line 11))
+#9 7.597   Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+#9 7.725 Collecting python-dotenv==1.2.4 (from -r requirements.txt (line 12))
+#9 7.810   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#9 7.953 Collecting python-multipart==0.0.20 (from -r requirements.txt (line 13))
+#9 8.043   Downloading python_multipart-0.0.20-py3-none-any.whl.metadata (1.8 kB)
+#9 8.294 Collecting starlette>=0.46.0 (from fastapi==0.146.0->-r requirements.txt (line 1))
+#9 8.394   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#9 8.830 Collecting pydantic>=2.9.0 (from fastapi==0.146.0->-r requirements.txt (line 1))
+#9 8.921   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 9.172 Collecting typing-extensions>=4.8.0 (from fastapi==0.146.0->-r requirements.txt (line 1))
+#9 9.266   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 9.362 Collecting typing-inspection>=0.4.2 (from fastapi==0.146.0->-r requirements.txt (line 1))
+#9 9.449   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 9.546 Collecting annotated-doc>=0.0.2 (from fastapi==0.146.0->-r requirements.txt (line 1))
+#9 9.654   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 9.777 Collecting opentelemetry-api>=1.44.0 (from fastapi==0.146.0->-r requirements.txt (line 1))
+#9 9.866   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#9 9.980 Collecting click>=7.0 (from uvicorn==0.54.0->-r requirements.txt (line 2))
+#9 10.07   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 10.17 Collecting h11>=0.8 (from uvicorn==0.54.0->-r requirements.txt (line 2))
+#9 10.26   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 10.48 Collecting MarkupSafe>=2.0 (from Jinja2==3.1.6->-r requirements.txt (line 4))
+#9 10.56   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#9 10.67 Collecting anyio (from httpx==0.28.1->-r requirements.txt (line 5))
+#9 10.76   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 10.87 Collecting certifi (from httpx==0.28.1->-r requirements.txt (line 5))
+#9 10.95   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#9 11.08 Collecting idna (from httpx==0.28.1->-r requirements.txt (line 5))
+#9 11.19   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#9 11.34 Collecting tzlocal>=3.0 (from APScheduler==3.11.3->-r requirements.txt (line 8))
+#9 11.43   Downloading tzlocal-5.4.5-py3-none-any.whl.metadata (7.7 kB)
+#9 11.86 Collecting greenlet>=1 (from SQLAlchemy==2.0.58->-r requirements.txt (line 9))
+#9 11.97   Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+#9 12.18 Collecting Mako (from alembic==1.20.1->-r requirements.txt (line 10))
+#9 12.27   Downloading mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+#9 12.67 Collecting psycopg-binary==3.3.9 (from psycopg[binary]==3.3.9->-r requirements.txt (line 11))
+#9 12.77   Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#9 12.89 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi==0.146.0->-r requirements.txt (line 1))
+#9 12.99   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 15.00 Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi==0.146.0->-r requirements.txt (line 1))
+#9 15.14   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#9 15.31 Downloading fastapi-0.146.0-py3-none-any.whl (144 kB)
+#9 15.42 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#9 15.52 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#9 15.66 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#9 15.76 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#9 15.88 Downloading apscheduler-3.11.3-py3-none-any.whl (66 kB)
+#9 15.98 Downloading sqlalchemy-2.0.58-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.5 MB)
+#9 16.54    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 6.7 MB/s eta 0:00:00
+#9 16.62 Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+#9 16.79 Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+#9 16.94 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#9 17.03 Downloading python_multipart-0.0.20-py3-none-any.whl (24 kB)
+#9 17.13 Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#9 17.55    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 9.4 MB/s eta 0:00:00
+#9 17.65 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 17.75 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 17.86 Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+#9 17.91    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 13.6 MB/s eta 0:00:00
+#9 18.00 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 18.08 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#9 18.18 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+#9 18.29 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 18.44 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#9 18.69    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 9.0 MB/s eta 0:00:00
+#9 18.78 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#9 18.89 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 19.02 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#9 19.13 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 19.24 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 19.32 Downloading tzlocal-5.4.5-py3-none-any.whl (18 kB)
+#9 19.41 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#9 19.54 Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+#9 19.64 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 19.86 Installing collected packages: tzlocal, typing-extensions, python-multipart, python-dotenv, psycopg-binary, MarkupSafe, idna, h11, greenlet, click, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, SQLAlchemy, pydantic-core, psycopg, opentelemetry-api, Mako, Jinja2, httpcore, APScheduler, anyio, starlette, pydantic, httpx, alembic, fastapi
+#9 26.97 Successfully installed APScheduler-3.11.3 Jinja2-3.1.6 Mako-1.4.3 MarkupSafe-3.0.4 SQLAlchemy-2.0.58 alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 fastapi-0.146.0 greenlet-3.5.6 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.20 opentelemetry-api-1.45.2 psycopg-3.3.9 psycopg-binary-3.3.9 pydantic-2.14.4 pydantic-core-2.50.5 python-dotenv-1.2.4 python-multipart-0.0.20 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 tzlocal-5.4.5 uvicorn-0.54.0
+#9 26.98 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#9 27.75
+#9 27.75 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#9 27.75 [notice] To update, run: pip install --upgrade pip
+#9 DONE 28.2s
+
+#10 [5/9] COPY app ./app
+#10 DONE 0.1s
+
+#11 [6/9] COPY migrations ./migrations
+#11 DONE 0.1s
+
+#12 [7/9] COPY alembic.ini ./alembic.ini
+#12 DONE 0.1s
+
+#13 [8/9] COPY tests ./tests
+#13 DONE 0.1s
+
+#14 [9/9] RUN useradd --create-home appuser && chown -R appuser:appuser /app
+#14 DONE 0.7s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 3.9s done
+#15 exporting manifest sha256:fc3f839597f551dbfb8dd1aca0ba097e818920deb3a11e6a16b373651105aec2 0.0s done
+#15 exporting config sha256:accb8a9a119acd323114dea6c7ebc8cd11ffd0a4e11e9c25339773d120b634e0 0.0s done
+#15 exporting attestation manifest sha256:f97056079705a11c96b5957eae644a8beaabaebf1d090dcff593230685176fc2 0.0s done
+#15 exporting manifest list sha256:6fdcb89531c791204e2fad4fe3404406fd3f031c29ac77bb489441d108c73db1 0.0s done
+#15 naming to docker.io/library/web-performance-monitor:final-test
+#15 naming to docker.io/library/web-performance-monitor:final-test done
+#15 unpacking to docker.io/library/web-performance-monitor:final-test
+#15 unpacking to docker.io/library/web-performance-monitor:final-test 2.4s done
+#15 DONE 6.5s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.1s
+ Image web-performance-monitor:final-test Built
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy up -d --wait --no-build --pull never db web nginx
+ Network web-performance-monitor-final-test_app_net Creating
+ Network web-performance-monitor-final-test_app_net Creating
+ Network web-performance-monitor-final-test_app_net Created
+ Network web-performance-monitor-final-test_app_net Created
+ Container web-performance-monitor-final-test-db-1 Creating
+ Container web-performance-monitor-final-test-db-1 Created
+ Container web-performance-monitor-final-test-web-1 Creating
+ Container web-performance-monitor-final-test-web-1 Created
+ Container web-performance-monitor-final-test-nginx-1 Creating
+ Container web-performance-monitor-final-test-nginx-1 Created
+ Container web-performance-monitor-final-test-db-1 Starting
+ Container web-performance-monitor-final-test-db-1 Started
+ Container web-performance-monitor-final-test-db-1 Waiting
+ Container web-performance-monitor-final-test-db-1 Healthy
+ Container web-performance-monitor-final-test-web-1 Starting
+ Container web-performance-monitor-final-test-web-1 Started
+ Container web-performance-monitor-final-test-web-1 Waiting
+ Container web-performance-monitor-final-test-web-1 Healthy
+ Container web-performance-monitor-final-test-nginx-1 Starting
+ Container web-performance-monitor-final-test-nginx-1 Started
+ Container web-performance-monitor-final-test-nginx-1 Waiting
+ Container web-performance-monitor-final-test-db-1 Waiting
+ Container web-performance-monitor-final-test-web-1 Waiting
+ Container web-performance-monitor-final-test-nginx-1 Healthy
+ Container web-performance-monitor-final-test-db-1 Healthy
+ Container web-performance-monitor-final-test-web-1 Healthy
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy exec -T web python -m pip check
+No broken requirements found.
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy exec -T web python -m alembic current
+0001 (head)
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy exec -T web python -m alembic check
+No new upgrade operations detected.
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy exec -T web python -m unittest discover -s tests -v
+/usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_database_configuration (test_database.DatabaseTests.test_database_configuration) ... ok
+test_migration_is_applied_in_postgresql (test_database.DatabaseTests.test_migration_is_applied_in_postgresql) ... ok
+test_http_status_and_network_errors (test_monitor.MonitorTests.test_http_status_and_network_errors) ... ok
+test_nonpublic_dns_answers_are_blocked (test_monitor.MonitorTests.test_nonpublic_dns_answers_are_blocked) ... ok
+test_redirect_rechecks_dns_and_never_dials_nonpublic_target (test_monitor.MonitorTests.test_redirect_rechecks_dns_and_never_dials_nonpublic_target) ... ok
+test_worker_reconciles_jobs_and_persists_checks (test_monitor.MonitorTests.test_worker_reconciles_jobs_and_persists_checks) ... ok
+test_create_list_update_delete_and_cascade (test_pages.PageTests.test_create_list_update_delete_and_cascade) ... ok
+test_home_redirect_and_unmeasured_sites (test_pages.PageTests.test_home_redirect_and_unmeasured_sites) ... ok
+test_invalid_url_and_interval_are_rejected (test_pages.PageTests.test_invalid_url_and_interval_are_rejected) ... ok
+test_latest_check_and_statistics_use_the_last_100_records (test_pages.PageTests.test_latest_check_and_statistics_use_the_last_100_records) ... ok
+test_site_url_cannot_be_changed (test_pages.PageTests.test_site_url_cannot_be_changed) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.894s
+
+OK
+Exit code: 0
+> curl.exe --noproxy "*" -sS -D - -o NUL http://127.0.0.1:18080/
+HTTP/1.1 307 Temporary Redirect
+Server: nginx/1.27.5
+Date: Sun, 29 Nov 2026 14:10:46 GMT
+Content-Length: 0
+Connection: keep-alive
+location: /dashboard
+
+> curl.exe --noproxy "*" -fsS http://127.0.0.1:18080/sites/new (form action)
+<form id="site-form" method="post" action="http://127.0.0.1:18080/sites/new">
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy down
+ Container web-performance-monitor-final-test-nginx-1 Stopping
+ Container web-performance-monitor-final-test-nginx-1 Stopped
+ Container web-performance-monitor-final-test-nginx-1 Removing
+ Container web-performance-monitor-final-test-nginx-1 Removed
+ Container web-performance-monitor-final-test-web-1 Stopping
+ Container web-performance-monitor-final-test-web-1 Stopped
+ Container web-performance-monitor-final-test-web-1 Removing
+ Container web-performance-monitor-final-test-web-1 Removed
+ Container web-performance-monitor-final-test-db-1 Stopping
+ Container web-performance-monitor-final-test-db-1 Stopped
+ Container web-performance-monitor-final-test-db-1 Removing
+ Container web-performance-monitor-final-test-db-1 Removed
+ Network web-performance-monitor-final-test_app_net Removing
+ Network web-performance-monitor-final-test_app_net Removed
+Exit code: 0
+
+=== Volume persistence ===
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy ps -q db
+6c0df4117becb8b847886fa13cdb77b689b3ab04ad80e15bf6687b55bfbbfc68
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy ps -q web
+c7278df3fa9c43993cbf2e5fb0251de2f90a4091485d2e02c45ea3a81282e683
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy ps -q nginx
+49585e62315cf7af77636c0c501162257e62019b1158ae16b31f1a42c7290236
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy exec -T db psql -X -qAt -v ON_ERROR_STOP=1 -U web_monitor_test -d web_monitor_final_test -c WITH probe AS (INSERT INTO sites (name, url, check_interval_seconds) VALUES ('final-volume-probe', 'https://example.com', 60) RETURNING id) INSERT INTO check_results (site_id, is_up, status_code, response_ms) SELECT id, true, 200, 123 FROM probe RETURNING site_id, id, status_code, response_ms
+6|105|200|123
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy down
+ Container web-performance-monitor-final-test-nginx-1 Stopping
+ Container web-performance-monitor-final-test-nginx-1 Stopped
+ Container web-performance-monitor-final-test-nginx-1 Removing
+ Container web-performance-monitor-final-test-nginx-1 Removed
+ Container web-performance-monitor-final-test-web-1 Stopping
+ Container web-performance-monitor-final-test-web-1 Stopped
+ Container web-performance-monitor-final-test-web-1 Removing
+ Container web-performance-monitor-final-test-web-1 Removed
+ Container web-performance-monitor-final-test-db-1 Stopping
+ Container web-performance-monitor-final-test-db-1 Stopped
+ Container web-performance-monitor-final-test-db-1 Removing
+ Container web-performance-monitor-final-test-db-1 Removed
+ Network web-performance-monitor-final-test_app_net Removing
+ Network web-performance-monitor-final-test_app_net Removed
+Exit code: 0
+> docker volume inspect --format {{.Name}} web-performance-monitor-final-test_postgres_data
+web-performance-monitor-final-test_postgres_data
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy up -d --wait --no-build --pull never db web nginx
+ Network web-performance-monitor-final-test_app_net Creating
+ Network web-performance-monitor-final-test_app_net Creating
+ Network web-performance-monitor-final-test_app_net Created
+ Network web-performance-monitor-final-test_app_net Created
+ Container web-performance-monitor-final-test-db-1 Creating
+ Container web-performance-monitor-final-test-db-1 Created
+ Container web-performance-monitor-final-test-web-1 Creating
+ Container web-performance-monitor-final-test-web-1 Created
+ Container web-performance-monitor-final-test-nginx-1 Creating
+ Container web-performance-monitor-final-test-nginx-1 Created
+ Container web-performance-monitor-final-test-db-1 Starting
+ Container web-performance-monitor-final-test-db-1 Started
+ Container web-performance-monitor-final-test-db-1 Waiting
+ Container web-performance-monitor-final-test-db-1 Healthy
+ Container web-performance-monitor-final-test-web-1 Starting
+ Container web-performance-monitor-final-test-web-1 Started
+ Container web-performance-monitor-final-test-web-1 Waiting
+ Container web-performance-monitor-final-test-web-1 Healthy
+ Container web-performance-monitor-final-test-nginx-1 Starting
+ Container web-performance-monitor-final-test-nginx-1 Started
+ Container web-performance-monitor-final-test-db-1 Waiting
+ Container web-performance-monitor-final-test-web-1 Waiting
+ Container web-performance-monitor-final-test-nginx-1 Waiting
+ Container web-performance-monitor-final-test-web-1 Healthy
+ Container web-performance-monitor-final-test-db-1 Healthy
+ Container web-performance-monitor-final-test-nginx-1 Healthy
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy ps -q db
+e2f0143f6588343eb2b425297cb94bd53cabbef3333d55d0615bff3ef909dbd6
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy ps -q web
+ae8a1fa09a3b62192f40ee1513c3148ee4e6aa5e9068296e766ddc42681f5ec8
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy ps -q nginx
+745075925f0d31b012e69de044aa6384d85e86e9b0de52e2d02a215d1f072eaf
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy exec -T db psql -X -qAt -v ON_ERROR_STOP=1 -U web_monitor_test -d web_monitor_final_test -c SELECT s.id, c.id, c.status_code, c.response_ms FROM sites s JOIN check_results c ON c.site_id = s.id WHERE s.name = 'final-volume-probe'
+6|105|200|123
+Exit code: 0
+PASS: db, web and nginx containers were recreated. Site ID, check ID, HTTP 200 and 123 ms survived.
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy exec -T db psql -X -qAt -v ON_ERROR_STOP=1 -U web_monitor_test -d web_monitor_final_test -c DELETE FROM sites WHERE id = 6 AND name = 'final-volume-probe'
+Exit code: 0
+> docker compose --env-file .env.example -f compose.yaml -f tests/compose.test.yaml --profile proxy down
+ Container web-performance-monitor-final-test-nginx-1 Stopping
+ Container web-performance-monitor-final-test-nginx-1 Stopped
+ Container web-performance-monitor-final-test-nginx-1 Removing
+ Container web-performance-monitor-final-test-nginx-1 Removed
+ Container web-performance-monitor-final-test-web-1 Stopping
+ Container web-performance-monitor-final-test-web-1 Stopped
+ Container web-performance-monitor-final-test-web-1 Removing
+ Container web-performance-monitor-final-test-web-1 Removed
+ Container web-performance-monitor-final-test-db-1 Stopping
+ Container web-performance-monitor-final-test-db-1 Stopped
+ Container web-performance-monitor-final-test-db-1 Removing
+ Container web-performance-monitor-final-test-db-1 Removed
+ Network web-performance-monitor-final-test_app_net Removing
+ Network web-performance-monitor-final-test_app_net Removed
+Exit code: 0
+> docker volume ls --filter name=web-performance-monitor
+DRIVER    VOLUME NAME
+local     web-performance-monitor-final-test_postgres_data
+local     web-performance-monitor_postgres_data

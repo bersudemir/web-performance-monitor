@@ -1,0 +1,21 @@
+name: web-performance-monitor-final-test
+
+services:
+  db:
+    environment: &test_database
+      POSTGRES_DB: web_monitor_final_test
+      POSTGRES_USER: web_monitor_test
+      POSTGRES_PASSWORD: local_test_password
+  web:
+    image: web-performance-monitor:final-test
+    environment: *test_database
+  worker:
+    profiles: [worker]
+    image: web-performance-monitor:final-test
+    environment: *test_database
+  nginx:
+    profiles: [proxy]
+
+volumes:
+  postgres_data:
+    name: web-performance-monitor-final-test_postgres_data

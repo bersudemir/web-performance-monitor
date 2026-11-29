@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.presentation.pages import STATIC_DIR, router as pages_router
@@ -14,9 +15,7 @@ app.include_router(pages_router)
 
 @app.get("/")
 def home():
-    return {
-        "message": "Web Performans İzleme Sistemi çalışıyor."
-    }
+    return RedirectResponse("/dashboard")
 
 
 @app.get("/health")
