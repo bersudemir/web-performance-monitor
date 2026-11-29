@@ -28,37 +28,35 @@ Bu proje, web sitelerinin **erişilebilirliğini ve HTTP yanıt süresini** beli
 
 ## Uygulama Ekran Görüntüleri
 
-Aşağıdaki ekran görüntüleri, AWS deneylerinde kullanılan önceki sürümden alınmıştır. Final sürümünde Dashboard'a ölçülmeyen site sayısı eklendi ve detay ekranı son 100 kontrolle sınırlandı.
+Görüntüler 29 Kasım 2026 tarihinde AWS EC2 üzerinde çalışan final uygulamadan (`e0ccfffafb68a8fec20de23c12224a75b2d8cf24`) alınmıştır. Arayüzde geçmiş ölçümler de bulunabilir; aşağıdaki deney tabloları yalnızca belirtilen final deney pencerelerinden hesaplanmıştır. AWS hesap, adres ve kaynak kimliği alanları paylaşım için maskelenmiştir.
 
 ### Genel Bakış
 
-12 siteyi izleyen AWS web paneli.
-
-![Genel Bakış: AWS web panelinde 12 izlenen site](docs/screenshots/dashboard.png)
+![Final Dashboard: toplam 12 site, son kontrolde 11 UP ve 1 DOWN, henüz ölçülmeyen site sayısı](docs/screenshots/dashboard.png)
 
 ### Site Listesi
 
-Kayıtlı sitelerin erişilebilirlik durumları, HTTP kodları ve yanıt süreleri.
-
-![Site Listesi: erişilebilirlik durumları, HTTP kodları ve yanıt süreleri](docs/screenshots/site-listesi.png)
+![Son HTTP durumu, yanıt süresi ve kontrol zamanı](docs/screenshots/site-listesi.png)
 
 ### Site Ekle
 
-Yeni izleme hedefi ve kontrol aralığı tanımlama.
-
-![Site Ekle: yeni izleme hedefi ve kontrol aralığı formu](docs/screenshots/site-ekle.png)
+![Site adı, URL ve kontrol aralığı formu](docs/screenshots/site-ekle.png)
 
 ### Site Detayı
 
-Google için yanıt süresi grafiği, başarı oranı, minimum, maksimum, p95 ve geçmiş kontroller.
+![PyPI: son 100 kontrolün istatistikleri](docs/screenshots/site-detay.png)
 
-![Site Detayı: Google ölçümleri ve geçmiş kontroller](docs/screenshots/site-detay.png)
+![PyPI: yanıt süresi grafiği ve kontrol geçmişi](docs/screenshots/yanit-grafigi.png)
 
-### AWS Docker
+### AWS ve Docker doğrulaması
 
-Ubuntu terminalinde çalışan nginx, web, worker ve PostgreSQL konteynerleri.
+![Final commit, dört Docker servisi ve anlık kaynak tüketimi](docs/screenshots/docker-aws.png)
 
-![AWS Docker: Ubuntu üzerinde çalışan dört konteyner](docs/screenshots/docker-aws.png)
+![EC2 t3.small, Stockholm bölgesi ve 3/3 durum denetimi](docs/screenshots/aws-ec2.png)
+
+![Security Group: 22 ve 80 numaralı gelen portlar tek IP ile sınırlı](docs/screenshots/aws-security-group.png)
+
+![Final deneylerin zamanları, commit ve ham veri kayıt sayıları](docs/screenshots/deney-terminal.png)
 
 ## Mimari ve sanallaştırma
 
@@ -259,55 +257,94 @@ docker compose down
 
 ## Performans deneyleri
 
-Deneyler **28 Kasım 2026** tarihinde AWS EC2 Stockholm (`eu-north-1`) bölgesindeki `t3.small` sanal makinede (2 vCPU, 2 GiB RAM, 20 GB EBS), Ubuntu 24.04 LTS ve Docker Compose ile yürütüldü. Uygulama PostgreSQL 17 ile nginx, web, worker ve db konteynerlerinden oluşuyordu.
+Final deneyleri **29 Kasım 2026** tarihinde AWS EC2 Stockholm (`eu-north-1`) bölgesindeki `t3.small` sanal makinede (2 vCPU, 2 GiB RAM, 20 GB EBS), Ubuntu 24.04 LTS ve Docker Compose ile yürütüldü. Üç senaryoda da aynı final uygulama commit'i (`e0ccfffafb68a8fec20de23c12224a75b2d8cf24`) ve nginx, web, worker, db servisleri kullanıldı.
 
-Üç ayrı senaryoda sırasıyla 8, 10 ve 12 web sitesi 1 dakikalık kontrol aralığıyla izlendi. Her senaryoda yaklaşık 5 dakika boyunca birer dakika arayla altı `docker compose stats --no-stream` örneği alındı. Aynı gözlem aralıklarındaki gerçek HTTP kontrol kayıtları PostgreSQL `check_results` tablosundan SQL ile hesaplandı.
+### Deney yöntemi
 
-| Senaryo | Ölçüm aralığı (UTC) |
-| --- | --- |
-| 8 site | 17:06:01–17:11:17 |
-| 10 site | 17:33:26–17:38:42 |
-| 12 site | 17:42:03–17:47:20 |
+12 site veritabanında korundu. D1'de 8, D2'de 10, D3'te 12 site 60 saniyelik kontrol aralığıyla izlendi. D1 ve D2'de kalan siteler silinmedi; kontrol aralıkları geçici olarak 3600 saniyeye alındı. Dolayısıyla senaryo sayıları toplam kayıtlı siteyi değil, dakikalık aktif hedef sayısını ifade eder.
+
+| Senaryo | Dakikalık hedefler | Ölçüm penceresi (UTC) |
+| --- | --- | --- |
+| D1 (8) | Google, GitHub, Kocaeli Üniversitesi, Netflix, Microsoft, PostgreSQL, Docker, Python | 15:38:10–15:48:10 |
+| D2 (10) | D1 + Mozilla, PyPI | 15:55:46–16:05:46 |
+| D3 (12) | D2 + Django, Debian | 16:49:05–16:59:05 |
+
+Her deneyden önce 65 saniye ısınma, ardından 10 dakika gözlem uygulandı. Başlangıç ve bitiş dahil 15 saniye arayla 41 Docker kaynak ölçümü seti alındı. Son ölçümden sonra 30 saniye beklenerek HTTP kayıtları başlangıç dahil, bitiş hariç UTC penceresine göre PostgreSQL'den çıkarıldı. Her deney için `commit.txt`, `zaman.txt`, `siteler.csv`, `http-sonuclari.csv` ve `kaynak.tsv` dosyaları saklandı. Her aktif site için 10 kontrol, her kaynak örneğinde dört konteyner kaydı doğrulandı. Toplam 300 HTTP kontrolü ve 492 konteyner kaynak kaydı elde edildi.
 
 ### Gerçek HTTP sonuçları
 
 | Ölçüt | 8 site | 10 site | 12 site |
 | --- | ---: | ---: | ---: |
-| Toplam kontrol | 41 | 50 | 63 |
-| Başarılı kontrol | 36 | 45 | 58 |
-| Başarısız kontrol | 5 | 5 | 5 |
-| Başarı oranı | %87,80 | %90,00 | %92,06 |
-| Ortalama yanıt süresi | 244,5 ms | 195,6 ms | 151,6 ms |
+| Toplam kontrol | 80 | 100 | 120 |
+| Başarılı kontrol | 70 | 90 | 110 |
+| Başarısız kontrol | 10 | 10 | 10 |
+| Başarı oranı | %87,50 | %90,00 | %91,67 |
+| Hata oranı | %12,50 | %10,00 | %8,33 |
+| Geçerli süre kaydı | 70 | 90 | 110 |
+| Ortalama yanıt süresi | 241,66 ms | 180,56 ms | 177,71 ms |
+| Minimum | 30 ms | 24 ms | 25 ms |
+| Maksimum | 1224 ms | 897 ms | 1282 ms |
+| p95 | 972 ms | 762 ms | 968 ms |
 
-Başarı oranı = başarılı (UP) kontrol sayısı / toplam kontrol sayısı × 100. Ortalama `response_ms`, yalnızca NULL olmayan yanıt süresi kayıtları üzerinden hesaplanmıştır.
+Başarı oranı = UP / toplam kontrol × 100; hata oranı = DOWN / toplam kontrol × 100. Süre istatistikleri NULL olmayan `response_ms` değerlerinden, p95 nearest-rank yöntemiyle hesaplandı. 30 başarısız kontrolün tamamı Kocaeli Üniversitesi hedefine ait `SSL: UNSAFE_LEGACY_RENEGOTIATION_DISABLED` hatasıdır; diğer 270 kontrol HTTP 200 sonucunu verdi. Bu hata hedefin herkes için kapalı olduğunu göstermez ve güvenlik doğrulaması gevşetilmemiştir.
+
+### Site bazında ortalama yanıt süreleri (ms)
+
+| Hedef | D1 | D2 | D3 |
+| --- | ---: | ---: | ---: |
+| Google | 136,3 | 132,9 | 125,3 |
+| GitHub | 100,0 | 88,6 | 84,7 |
+| Kocaeli Üniversitesi | TLS hatası | TLS hatası | TLS hatası |
+| Netflix | 982,9 | 775,2 | 988,2 |
+| Microsoft | 196,9 | 198,3 | 162,2 |
+| PostgreSQL | 187,9 | 222,7 | 227,3 |
+| Docker | 48,0 | 48,7 | 48,0 |
+| Python | 39,6 | 43,2 | 43,7 |
+| Mozilla | — | 89,4 | 90,2 |
+| PyPI | — | 26,0 | 26,6 |
+| Django | — | — | 35,0 |
+| Debian | — | — | 123,6 |
+| Ortak 8 hedefin geçerli süre ortalaması | 241,66 | 215,66 | 239,91 |
+
+Ortak hedeflerin karşılaştırmasında her senaryoda 70 geçerli süre bulunur. Kocaeli Üniversitesi için süre kaydedilmemiştir. Yeni hedeflerin hızlı yanıtları genel ortalamayı düşürmektedir; site sayısının artması doğrudan bir hızlanma olarak yorumlanamaz.
 
 ### Gerçek kaynak tüketimi
 
 | Ölçüt | 8 site | 10 site | 12 site |
 | --- | ---: | ---: | ---: |
-| Ortalama toplam RAM | 175,25 MiB | 176,51 MiB | 178,47 MiB |
-| Ortalama toplam CPU | %0,54 | %0,48 | %3,38 |
-| Worker ortalama RAM | 67,21 MiB | 67,70 MiB | 68,12 MiB |
-| Kaynak ölçüm sayısı | 6 | 6 | 6 |
+| Ortalama toplam RAM | 189,33 MiB | 190,00 MiB | 187,60 MiB |
+| Maksimum toplam RAM | 201,52 MiB | 202,21 MiB | 193,41 MiB |
+| Ortalama toplam CPU | %7,49 | %6,94 | %8,88 |
+| Maksimum toplam CPU | %37,57 | %45,34 | %42,90 |
+| Worker ortalama RAM | 68,42 MiB | 69,24 MiB | 73,33 MiB |
+| Kaynak ölçüm seti | 41 | 41 | 41 |
+| Konteyner kayıt sayısı | 164 | 164 | 164 |
 
-Toplam RAM dört Docker konteynerini kapsar; işletim sistemi dahil EC2 sunucusunun toplam RAM tüketimi değildir. CPU ortalamaları Docker'ın raporladığı anlık konteyner CPU yüzdelerinden hesaplanmıştır.
+Dört konteynerin her ölçüm zamanındaki CPU ve RAM değerleri toplandı; bu 41 toplamın ortalaması ve en yüksek örneği hesaplandı. Docker CPU değerleri anlık örneklerdir, VM'nin sürekli toplam CPU kullanımıyla özdeş değildir. RAM değerleri işletim sistemini değil dört konteyneri kapsar.
+
+| Servis ortalama RAM | D1 | D2 | D3 |
+| --- | ---: | ---: | ---: |
+| Nginx | 4,39 MiB | 4,39 MiB | 2,93 MiB |
+| Web | 66,67 MiB | 66,43 MiB | 67,02 MiB |
+| Worker | 68,42 MiB | 69,24 MiB | 73,33 MiB |
+| PostgreSQL | 49,84 MiB | 49,94 MiB | 44,33 MiB |
 
 ### Worker ağ trafiği artışı
 
 | Ölçüt | 8 site | 10 site | 12 site |
 | --- | ---: | ---: | ---: |
-| Gelen trafik artışı | 1,50 MB | 1,60 MB | 2,10 MB |
-| Giden trafik artışı | 0,22 MB | 0,25 MB | 0,30 MB |
+| Gelen trafik artışı | 3,19 MB | 3,51 MB | 3,60 MB |
+| Giden trafik artışı | 0,43 MB | 0,51 MB | 0,58 MB |
 
-Ağ değerleri Docker'ın kümülatif NET I/O sayaçlarının ilk ve son ölçümleri arasındaki yaklaşık farktır.
+Ağ değerleri Docker'ın yuvarlanmış kümülatif NET I/O sayaçlarının ilk ve son ölçümleri arasındaki yaklaşık farktır.
 
 ### Değerlendirme ve sınırlamalar
 
-- 8 siteden 12 siteye geçerken ortalama toplam konteyner RAM kullanımı 3,22 MiB (yaklaşık %1,84) arttı.
-- 12 site senaryosundaki yüksek CPU ortalaması bazı anlık sıçramalardan etkilenmiştir; sürekli yüksek CPU kullanımı bu ölçümlerle kanıtlanmamıştır.
-- Ortalama HTTP yanıt süresi ve başarı oranındaki değişimlerde farklı hedef sitelerin yanıt davranışları etkili olabilir. Bu sonuçlar, sistemin site sayısı arttıkça kesin olarak hızlandığı iddiasını desteklemez.
-- HTTP/TLS hataları, hedef web sitesinin herkes için kapalı olduğunu göstermeyebilir; ölçüm worker'ın bulunduğu ağdan yapılmıştır.
-- Bunlar kısa süreli gözlemlerdir; yüksek eşzamanlı kullanıcı yükü veya uzun dönem kapasite testi değildir.
+- Üç senaryoda beklenen HTTP kayıt sayıları elde edildi. Worker ortalama RAM kullanımı 8'den 12 dakikalık hedefe geçerken yaklaşık %7,17 arttı; dört konteyner toplam ortalama RAM kullanımı 187,60–190,00 MiB aralığında kaldı.
+- Ortalama HTTP yanıt süresi tek başına üst kuyruk gecikmelerini temsil etmez. D3'te ortalama 177,71 ms iken p95 968 ms'dir.
+- Başarı oranındaki artışın nedeni sabit 10 başarısız kontrole karşı başarılı hedef sayısının artmasıdır; uygulama güvenilirliğinde nedensel bir artış kanıtlanmamıştır.
+- Hedef kümeleri ve ölçüm saatleri farklıdır. Dış ağ koşulları, hedef sunucu yükü ve EC2 CPU kredileri ayrı kontrol edilmemiştir. Senaryolar birer kez, onar dakika yürütülmüştür; azami kapasite veya uzun dönem kararlılığı belirlenmemiştir.
+- VM ile Docker arasında ayrı bir karşılaştırma sistemi ölçülmediği için sanallaştırma performans üstünlüğü iddia edilmez. Ölçüm, tarayıcı sayfa yükleme süresi veya Core Web Vitals değil, HTTP yanıt başlıklarına kadar geçen süredir.
 
 ## Test ve sorun giderme
 
