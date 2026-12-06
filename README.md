@@ -1,6 +1,6 @@
 # Web Performans İzleme Sistemi
 
-Web sitelerinin erişilebilirliğini ve HTTP yanıt süresini belirli aralıklarla ölçen, sonuçları PostgreSQL'de saklayan ve web arayüzünde gösteren bir izleme sistemidir. Kocaeli Üniversitesi Bilişim Sistemleri Mühendisliği Bölümü TBL345 Bulut Bilişimde Sanallaştırma Teknolojilerine Giriş dersi kapsamında geliştirilmiştir. Uygulama AWS EC2 üzerinde Docker Compose ile çalıştırılmıştır.
+Web sitelerinin erişilebilirliğini ve HTTP yanıt süresini belirli aralıklarla ölçen, sonuçları PostgreSQL'de saklayan ve web arayüzünde gösteren bir izleme sistemidir. Kocaeli Üniversitesi Bilişim Sistemleri Mühendisliği Bölümü Bulut Bilişimde Sanallaştırma Teknolojilerine Giriş dersi kapsamında geliştirilmiştir. Uygulama AWS EC2 üzerinde Docker Compose ile çalıştırılmıştır.
 
 ## Özellikler
 
@@ -277,7 +277,7 @@ EC2 üzerinde Docker komutlarını `sudo` ile çalıştırın. `docker compose d
 
 ## Performans deneyleri
 
-Deneyler 29 Kasım 2026 tarihinde Stockholm (`eu-north-1`, `eu-north-1c`) bölgesindeki AWS EC2 `t3.small` sanal makinesinde (2 vCPU, 2 GiB RAM, 20 GB EBS) aynı [uygulama sürümü (`e0ccfff`)](https://github.com/bersudemir/web-performance-monitor/tree/e0ccfffafb68a8fec20de23c12224a75b2d8cf24) ile gerçekleştirilmiştir.
+Deneyler 29 Kasım 2026 tarihinde Stockholm (`eu-north-1`, `eu-north-1c`) bölgesindeki AWS EC2 `t3.small` sanal makinesinde (2 vCPU, 2 GiB RAM, 20 GB EBS) gerçekleştirilmiştir.
 
 ### Deney yöntemi
 
