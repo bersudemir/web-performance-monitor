@@ -41,10 +41,6 @@ Görüntüler 29 Kasım 2026 tarihinde AWS EC2 üzerinde çalışan uygulamadan 
 
 ![Dört Docker servisi ve kaynak tüketimi](docs/screenshots/docker-aws.png)
 
-![EC2 t3.small, Stockholm bölgesi ve 3/3 durum denetimi](docs/screenshots/aws-ec2.png)
-
-![Security Group: 22 ve 80 numaralı portlar tek IP ile sınırlı](docs/screenshots/aws-security-group.png)
-
 ![Deney zamanları ve ham veri kayıt sayıları](docs/screenshots/deney-terminal.png)
 
 ## Mimari ve sanallaştırma
