@@ -31,14 +31,6 @@ Görüntüler 29 Kasım 2026 tarihinde AWS EC2 üzerinde çalışan uygulamadan 
 
 ![Dashboard: toplam 12 site, 11 UP ve 1 DOWN](docs/screenshots/dashboard.png)
 
-### Site listesi
-
-![Son HTTP durumu, yanıt süresi ve kontrol zamanı](docs/screenshots/site-listesi.png)
-
-### Site ekleme
-
-![Site adı, URL ve kontrol aralığı formu](docs/screenshots/site-ekle.png)
-
 ### Site detayı ve performans grafiği
 
 ![PyPI: son 100 kontrolün istatistikleri](docs/screenshots/site-detay.png)
